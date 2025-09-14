@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>花卉百科 - 探索植物世界的奥秘</title>
+    <!-- 引入外部资源 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/css/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4a6741',      // 自然绿色 - 主色调
+                        secondary: '#e67e72',    // 柔和粉色 - 辅助色
+                        accent: '#f4d35e',       // 温暖黄色 - 强调色
+                        dark: '#2c3e50',         // 深色文本
+                        light: '#f8f9fa',        // 浅色背景
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .hover-lift {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .hover-lift:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            }
+        }
+    </style>
+    
+    <style>
+        /* 全局样式 */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        /* 动画效果 */
+        .fade-in {
+            animation: fadeIn 0.6s ease forwards;
+            opacity: 0;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* 加载动画 */
+        .loader {
+            border-top-color: #4a6741;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #4a6741;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3a5233;
+        }
+    </style>
+</head>
+
+<body class="bg-light text-dark">
+    <!-- 导航栏 -->
+    <header id="navbar" class="fixed w-full top-0 z-50 transition-all duration-300 bg-white/95 backdrop-blur-sm shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <!-- Logo -->
+                <a href="#home" class="flex items-center space-x-2">
+                    <i class="fa fa-pagelines text-2xl text-primary"></i>
+                    <span class="text-xl font-bold text-primary">花卉百科</span>
+                </a>
+                
+                <!-- 桌面导航 -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="font-medium hover:text-primary transition-colors">首页</a>
+                    <a href="#featured" class="font-medium hover:text-primary transition-colors">精选花卉</a>
+                    <a href="#categories" class="font-medium hover:text-primary transition-colors">花卉分类</a>
+                    <a href="#knowledge" class="font-medium hover:text-primary transition-colors">花卉知识</a>
+                    <a href="#gallery" class="font-medium hover:text-primary transition-colors">花卉图库</a>
+                </nav>
+                
+                <!-- 搜索按钮 -->
+                <button id="searchToggle" class="hidden md:flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 transition-colors">
+                    <i class="fa fa-search text-dark"></i>
+                </button>
+                
+                <!-- 移动端菜单按钮 -->
+                <button id="mobileMenuToggle" class="md:hidden flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 transition-colors">
+                    <i class="fa fa-bars text-dark"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 搜索框 (默认隐藏) -->
+        <div id="searchContainer" class="hidden md:block bg-white border-t py-3">
+            <div class="container mx-auto px-4">
+                <div class="relative max-w-2xl mx-auto">
+                    <input type="text" placeholder="搜索花卉名称、花语或养护知识..." 
+                           class="w-full py-3 px-4 pr-12 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all">
+                    <button class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-colors">
+                        <i class="fa fa-search text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 移动端菜单 (默认隐藏) -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t">
+            <div class="container mx-auto px-4 py-3 space-y-3">
+                <a href="#home" class="block py-2 font-medium hover:text-primary transition-colors">首页</a>
+                <a href="#featured" class="block py-2 font-medium hover:text-primary transition-colors">精选花卉</a>
+                <a href="#categories" class="block py-2 font-medium hover:text-primary transition-colors">花卉分类</a>
+                <a href="#knowledge" class="block py-2 font-medium hover:text-primary transition-colors">花卉知识</a>
+                <a href="#gallery" class="block py-2 font-medium hover:text-primary transition-colors">花卉图库</a>
+                
+                <!-- 移动端搜索 -->
+                <div class="relative mt-2">
+                    <input type="text" placeholder="搜索花卉..." 
+                           class="w-full py-2 px-4 pr-10 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50">
+                    <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                        <i class="fa fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main>
+        <!-- 英雄区域 -->
+        <section id="home" class="relative h-screen flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <img src="https://picsum.photos/id/152/1920/1080" alt="盛开的花卉背景" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-dark/40"></div>
+            </div>
+            
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                <h1 class="text-[clamp(2.5rem,6vw,4.5rem)] font-bold text-white leading-tight text-shadow mb-6 fade-in" style="animation-delay: 0.2s">
+                    探索花卉的奇妙世界
+                </h1>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-2xl mx-auto mb-8 text-shadow fade-in" style="animation-delay: 0.4s">
+                    发现千余种花卉的美丽与奥秘，了解它们的生长习性、花语寓意和文化象征
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4 fade-in" style="animation-delay: 0.6s">
+                    <a href="#featured" class="px-8 py-3 bg-primary hover:bg-primary/90 text-white font-medium rounded-full transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                        开始探索
+                    </a>
+                    <a href="#categories" class="px-8 py-3 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-medium rounded-full transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 border border-white/40">
+                        浏览分类
+                    </a>
+                </div>
+            </div>
+            
+            <!-- 向下滚动指示 -->
+            <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white animate-bounce">
+                <a href="#featured" aria-label="向下滚动">
+                    <i class="fa fa-chevron-down text-2xl"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- 精选花卉 -->
+        <section id="featured" class="py-20 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold mb-4">精选花卉</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">探索我们精心挑选的热门花卉，了解它们的独特之处和养护要点</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- 花卉卡片 1 -->
+                    <div class="bg-light rounded-xl overflow-hidden shadow-md hover-lift">
+                        <div class="relative h-64 overflow-hidden">
+                            <img src="https://picsum.photos/id/145/600/400" alt="玫瑰花" class="w-full h-full object-cover transition-transform duration-700 hover:scale-110">
+                            <div class="absolute top-4 right-4 bg-secondary text-white text-sm font-medium px-3 py-1 rounded-full">
+                                爱情象征
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">玫瑰</h3>
+                            <p class="text-gray-600 mb-4">玫瑰是爱情与浪漫的象征，不同颜色的玫瑰有不同的寓意。红玫瑰代表热情的爱，粉玫瑰象征温柔与感激。</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500"><i class="fa fa-map-marker mr-1"></i> 原产地：欧洲、亚洲</span>
+                                <a href="#" class="text-primary font-medium hover:underline flex items-center">
+                                    了解更多 <i class="fa fa-arrow-right ml-1 text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 花卉卡片 2 -->
+                    <div class="bg-light rounded-xl overflow-hidden shadow-md hover-lift">
+                        <div class="relative h-64 overflow-hidden">
+                            <img src="https://picsum.photos/id/152/600/400" alt="郁金香" class="w-full h-full object-cover transition-transform duration-700 hover:scale-110">
+                            <div class="absolute top-4 right-4 bg-primary text-white text-sm font-medium px-3 py-1 rounded-full">
+                                优雅美丽
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">郁金香</h3>
+                            <p class="text-gray-600 mb-4">郁金香以其优雅的姿态和丰富的色彩而闻名，象征着完美的爱情和优雅。荷兰是最著名的郁金香产地。</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500"><i class="fa fa-map-marker mr-1"></i> 原产地：土耳其、中亚</span>
+                                <a href="#" class="text-primary font-medium hover:underline flex items-center">
+                                    了解更多 <i class="fa fa-arrow-right ml-1 text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 花卉卡片 3 -->
+                    <div class="bg-light rounded-xl overflow-hidden shadow-md hover-lift">
+                        <div class="relative h-64 overflow-hidden">
+                            <img src="https://picsum.photos/id/106/600/400" alt="樱花" class="w-full h-full object-cover transition-transform duration-700 hover:scale-110">
+                            <div class="absolute top-4 right-4 bg-accent text-dark text-sm font-medium px-3 py-1 rounded-full">
+                                生命短暂
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">樱花</h3>
+                            <p class="text-gray-600 mb-4">樱花是日本的国花，象征着生命的短暂与美丽。每年春季，樱花盛开时吸引无数人观赏。</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500"><i class="fa fa-map-marker mr-1"></i> 原产地：日本、中国</span>
+                                <a href="#" class="text-primary font-medium hover:underline flex items-center">
+                                    了解更多 <i class="fa fa-arrow-right ml-1 text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-12">
+                    <a href="#" class="inline-flex items-center px-6 py-3 border-2 border-primary text-primary font-medium rounded-full hover:bg-primary hover:text-white transition-colors">
+                        查看全部花卉 <i class="fa fa-long-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 花卉分类 -->
+        <section id="categories" class="py-20 bg-gray-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold mb-4">花卉分类</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">根据不同特征浏览花卉，找到您感兴趣的类别</p>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
+                    <!-- 分类项 1 -->
+                    <a href="#" class="group">
+                        <div class="bg-white rounded-xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col items-center">
+                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                                <i class="fa fa-sun-o text-2xl text-primary"></i>
+                            </div>
+                            <h3 class="font-medium">春季花卉</h3>
+                        </div>
+                    </a>
+                    
+                    <!-- 分类项 2 -->
+                    <a href="#" class="group">
+                        <div class="bg-white rounded-xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col items-center">
+                            <div class="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mb-4 group-hover:bg-secondary/20 transition-colors">
+                                <i class="fa fa-thermometer-full text-2xl text-secondary"></i>
+                            </div>
+                            <h3 class="font-medium">夏季花卉</h3>
+                        </div>
+                    </a>
+                    
+                    <!-- 分类项 3 -->
+                    <a href="#" class="group">
+                        <div class="bg-white rounded-xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col items-center">
+                            <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mb-4 group-hover:bg-orange-200 transition-colors">
+                                <i class="fa fa-leaf text-2xl text-orange-500"></i>
+                            </div>
+                            <h3 class="font-medium">秋季花卉</h3>
+                        </div>
+                    </a>
+                    
+                    <!-- 分类项 4 -->
+                    <a href="#" class="group">
+                        <div class="bg-white rounded-xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col items-center">
+                            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4 group-hover:bg-blue-200 transition-colors">
+                                <i class="fa fa-snowflake-o text-2xl text-blue-500"></i>
+                            </div>
+                            <h3 class="font-medium">冬季花卉</h3>
+                        </div>
+                    </a>
+                    
+                    <!-- 分类项 5 -->
+                    <a href="#" class="group">
+                        <div class="bg-white rounded-xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col items-center">
+                            <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4 group-hover:bg-purple-200 transition-colors">
+                                <i class="fa fa-paint-brush text-2xl text-purple-500"></i>
+                            </div>
+                            <h3 class="font-medium">彩色花卉</h3>
+                        </div>
+                    </a>
+                    
+                    <!-- 分类项 6 -->
+                    <a href="#" class="group">
+                        <div class="bg-white rounded-xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col items-center">
+                            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4 group-hover:bg-green-200 transition-colors">
+                                <i class="fa fa-home text-2xl text-green-600"></i>
+                            </div>
+                            <h3 class="font-medium">室内花卉</h3>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- 季节性花卉展示 -->
+                <div class="mt-16">
+                    <h3 class="text-xl font-semibold mb-6 text-center">当季推荐</h3>
+                    
+                    <div class="relative">
+                        <div class="overflow-x-auto pb-4 scrollbar-hide">
+                            <div class="flex space-x-6 min-w-max px-2">
+                                <!-- 当季花卉 1 -->
+                                <div class="w-64 bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow">
+                                    <img src="https://picsum.photos/id/146/400/300" alt="向日葵" class="w-full h-48 object-cover">
+                                    <div class="p-4">
+                                        <h4 class="font-semibold mb-1">向日葵</h4>
+                                        <p class="text-sm text-gray-600 mb-2">象征阳光与活力</p>
+                                        <div class="flex items-center text-sm text-yellow-500">
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star-half-o"></i>
+                                            <span class="text-gray-500 ml-1">(128)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 当季花卉 2 -->
+                                <div class="w-64 bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow">
+                                    <img src="https://picsum.photos/id/118/400/300" alt="薰衣草" class="w-full h-48 object-cover">
+                                    <div class="p-4">
+                                        <h4 class="font-semibold mb-1">薰衣草</h4>
+                                        <p class="text-sm text-gray-600 mb-2">象征宁静与放松</p>
+                                        <div class="flex items-center text-sm text-yellow-500">
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star-o"></i>
+                                            <span class="text-gray-500 ml-1">(96)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 当季花卉 3 -->
+                                <div class="w-64 bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow">
+                                    <img src="https://picsum.photos/id/127/400/300" alt="牡丹" class="w-full h-48 object-cover">
+                                    <div class="p-4">
+                                        <h4 class="font-semibold mb-1">牡丹</h4>
+                                        <p class="text-sm text-gray-600 mb-2">象征富贵与吉祥</p>
+                                        <div class="flex items-center text-sm text-yellow-500">
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <span class="text-gray-500 ml-1">(156)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 当季花卉 4 -->
+                                <div class="w-64 bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow">
+                                    <img src="https://picsum.photos/id/133/400/300" alt="百合" class="w-full h-48 object-cover">
+                                    <div class="p-4">
+                                        <h4 class="font-semibold mb-1">百合</h4>
+                                        <p class="text-sm text-gray-600 mb-2">象征纯洁与高雅</p>
+                                        <div class="flex items-center text-sm text-yellow-500">
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star-half-o"></i>
+                                            <span class="text-gray-500 ml-1">(112)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 当季花卉 5 -->
+                                <div class="w-64 bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow">
+                                    <img src="https://picsum.photos/id/155/400/300" alt="康乃馨" class="w-full h-48 object-cover">
+                                    <div class="p-4">
+                                        <h4 class="font-semibold mb-1">康乃馨</h4>
+                                        <p class="text-sm text-gray-600 mb-2">象征母爱与感恩</p>
+                                        <div class="flex items-center text-sm text-yellow-500">
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star-o"></i>
+                                            <i class="fa fa-star-o"></i>
+                                            <span class="text-gray-500 ml-1">(84)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 滚动控制按钮 -->
+                        <button id="scrollLeft" class="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-1/2 bg-white rounded-full w-10 h-10 shadow-md flex items-center justify-center text-dark hover:bg-gray-50 focus:outline-none md:-translate-x-0">
+                            <i class="fa fa-chevron-left"></i>
+                        </button>
+                        <button id="scrollRight" class="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-1/2 bg-white rounded-full w-10 h-10 shadow-md flex items-center justify-center text-dark hover:bg-gray-50 focus:outline-none md:translate-x-0">
+                            <i class="fa fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 花卉知识 -->
+        <section id="knowledge" class="py-20 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold mb-4">花卉知识</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">探索关于花卉的有趣知识、养护技巧和文化背景</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- 知识文章 1 -->
+                    <div class="bg-light rounded-xl overflow-hidden shadow-md hover-lift">
+                        <div class="md:flex">
+                            <div class="md:w-1/3">
+                                <img src="https://picsum.photos/id/142/600/800" alt="花卉养护知识" class="h-full w-full object-cover">
+                            </div>
+                            <div class="p-6 md:w-2/3">
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center"><i class="fa fa-calendar-o mr-1"></i> 2023-05-12</span>
+                                    <span class="mx-2">•</span>
+                                    <span class="flex items-center"><i class="fa fa-user-o mr-1"></i> 花艺专家</span>
+                                </div>
+                                <h3 class="text-xl font-semibold mb-3">如何延长切花的保鲜期</h3>
+                                <p class="text-gray-600 mb-4">切花虽然美丽，但保鲜期短暂。本文介绍了几种简单有效的方法，可以显著延长切花的观赏时间，让您的家居更长久地充满生机与色彩...</p>
+                                <a href="#" class="inline-flex items-center text-primary font-medium hover:underline">
+                                    阅读全文 <i class="fa fa-angle-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 知识文章 2 -->
+                    <div class="bg-light rounded-xl overflow-hidden shadow-md hover-lift">
+                        <div class="md:flex">
+                            <div class="md:w-1/3">
+                                <img src="https://picsum.photos/id/106/600/800" alt="花语解析" class="h-full w-full object-cover">
+                            </div>
+                            <div class="p-6 md:w-2/3">
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center"><i class="fa fa-calendar-o mr-1"></i> 2023-04-28</span>
+                                    <span class="mx-2">•</span>
+                                    <span class="flex items-center"><i class="fa fa-user-o mr-1"></i> 文化学者</span>
+                                </div>
+                                <h3 class="text-xl font-semibold mb-3">花语的起源与文化意义</h3>
+                                <p class="text-gray-600 mb-4">花语是通过花卉传递情感和信息的方式，在不同文化中有着丰富的内涵。从古代到现代，花卉一直是人类情感表达的重要媒介...</p>
+                                <a href="#" class="inline-flex items-center text-primary font-medium hover:underline">
+                                    阅读全文 <i class="fa fa-angle-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 知识文章 3 -->
+                    <div class="bg-light rounded-xl overflow-hidden shadow-md hover-lift">
+                        <div class="md:flex">
+                            <div class="md:w-1/3">
+                                <img src="https://picsum.photos/id/129/600/800" alt="室内花卉种植指南" class="h-full w-full object-cover">
+                            </div>
+                            <div class="p-6 md:w-2/3">
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center"><i class="fa fa-calendar-o mr-1"></i> 2023-05-05</span>
+                                    <span class="mx-2">•</span>
+                                    <span class="flex items-center"><i class="fa fa-user-o mr-1"></i> 园艺师</span>
+                                </div>
+                                <h3 class="text-xl font-semibold mb-3">适合初学者的室内花卉种植指南</h3>
+                                <p class="text-gray-600 mb-4">想在室内种植花卉但没有经验？本文推荐了几种容易养护的室内花卉，并提供了详细的种植和护理指南，即使是园艺新手也能轻松掌握...</p>
+                                <a href="#" class="inline-flex items-center text-primary font-medium hover:underline">
+                                    阅读全文 <i class="fa fa-angle-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 知识文章 4 -->
+                    <div class="bg-light rounded-xl overflow-hidden shadow-md hover-lift">
+                        <div class="md:flex">
+                            <div class="md:w-1/3">
+                                <img src="https://picsum.photos/id/116/600/800" alt="各国国花文化" class="h-full w-full object-cover">
+                            </div>
+                            <div class="p-6 md:w-2/3">
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center"><i class="fa fa-calendar-o mr-1"></i> 2023-04-20</span>
+                                    <span class="mx-2">•</span>
+                                    <span class="flex items-center"><i class="fa fa-user-o mr-1"></i> 旅行作家</span>
+                                </div>
+                                <h3 class="text-xl font-semibold mb-3">各国国花及其文化象征</h3>
+                                <p class="text-gray-600 mb-4">每个国家都有代表其文化和历史的国花，它们承载着独特的象征意义和民族情感。本文带您了解世界各国国花的故事与文化背景...</p>
+                                <a href="#" class="inline-flex items-center text-primary font-medium hover:underline">
+                                    阅读全文 <i class="fa fa-angle-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-12">
+                    <a href="#" class="inline-flex items-center px-6 py-3 border-2 border-primary text-primary font-medium rounded-full hover:bg-primary hover:text-white transition-colors">
+                        查看更多文章 <i class="fa fa-long-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 花卉图库 -->
+        <section id="gallery" class="py-20 bg-gray-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold mb-4">花卉图库</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">欣赏精美的花卉摄影作品，感受大自然的绚丽色彩</p>
+                </div>
+                
+                <!-- 图库过滤器 -->
+                <div class="flex flex-wrap justify-center gap-3 mb-10">
+                    <button class="px-4 py-2 bg-primary text-white rounded-full text-sm font-medium">全部</button>
+                    <button class="px-4 py-2 bg-white hover:bg-gray-100 rounded-full text-sm font-medium transition-colors">玫瑰</button>
+                    <button class="px-4 py-2 bg-white hover:bg-gray-100 rounded-full text-sm font-medium transition-colors">郁金香</button>
+                    <button class="px-4 py-2 bg-white hover:bg-gray-100 rounded-full text-sm font-medium transition-colors">百合</button>
+                    <button class="px-4 py-2 bg-white hover:bg-gray-100 rounded-full text-sm font-medium transition-colors">牡丹</button>
+                    <button class="px-4 py-2 bg-white hover:bg-gray-100 rounded-full text-sm font-medium transition-colors">兰花</button>
+                    <button class="px-4 py-2 bg-white hover:bg-gray-100 rounded-full text-sm font-medium transition-colors">其他</button>
+                </div>
+                
+                <!-- 图片网格 -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <div class="gallery-item group relative overflow-hidden rounded-lg aspect-square cursor-pointer" data-index="0">
+                        <img src="https://picsum.photos/id/106/600/600" alt="粉色樱花" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-dark/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="text-white font-medium">樱花</span>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item group relative overflow-hidden rounded-lg aspect-square cursor-pointer" data-index="1">
+                        <img src="https://picsum.photos/id/145/600/600" alt="红玫瑰" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-dark/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="text-white font-medium">红玫瑰</span>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item group relative overflow-hidden rounded-lg aspect-square cursor-pointer" data-index="2">
+                        <img src="https://picsum.photos/id/152/600/600" alt="紫色郁金香" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-dark/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="text-white font-medium">郁金香</span>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item group relative overflow-hidden rounded-lg aspect-square cursor-pointer" data-index="3">
+                        <img src="https://picsum.photos/id/118/600/600" alt="薰衣草花田" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-dark/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="text-white font-medium">薰衣草</span>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item group relative overflow-hidden rounded-lg aspect-square cursor-pointer" data-index="4">
+                        <img src="https://picsum.photos/id/127/600/600" alt="粉色牡丹" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-dark/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="text-white font-medium">牡丹</span>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item group relative overflow-hidden rounded-lg aspect-square cursor-pointer" data-index="5">
+                        <img src="https://picsum.photos/id/133/600/600" alt="白色百合" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-dark/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="text-white font-medium">百合</span>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item group relative overflow-hidden rounded-lg aspect-square cursor-pointer" data-index="6">
+                        <img src="https://picsum.photos/id/142/600/600" alt="黄色向日葵" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-dark/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="text-white font-medium">向日葵</span>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item group relative overflow-hidden rounded-lg aspect-square cursor-pointer" data-index="7">
+                        <img src="https://picsum.photos/id/155/600/600" alt="粉色康乃馨" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-dark/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="text-white font-medium">康乃馨</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-12">
+                    <button id="loadMore" class="px-6 py-3 bg-white border border-gray-300 text-dark font-medium rounded-full hover:bg-gray-50 transition-colors flex items-center mx-auto">
+                        <i class="fa fa-refresh mr-2"></i> 加载更多图片
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 订阅区域 -->
+        <section class="py-16 bg-primary relative overflow-hidden">
+            <div class="absolute inset-0 opacity-10">
+                <img src="https://picsum.photos/id/106/1920/1080" alt="花卉背景" class="w-full h-full object-cover">
+            </div>
+            
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="max-w-3xl mx-auto text-center">
+                    <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-white mb-4">订阅花卉资讯</h2>
+                    <p class="text-white/90 mb-8">获取最新的花卉养护技巧、季节性花卉推荐和专属优惠信息</p>
+                    
+                    <form class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+                        <input type="email" placeholder="您的邮箱地址" class="flex-grow px-4 py-3 rounded-full focus:outline-none focus:ring-2 focus:ring-white/50">
+                        <button type="submit" class="px-6 py-3 bg-white text-primary font-medium rounded-full hover:bg-gray-100 transition-colors whitespace-nowrap">
+                            立即订阅
+                        </button>
+                    </form>
+                    
+                    <p class="text-white/70 text-sm mt-4">我们尊重您的隐私，不会向第三方分享您的信息</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white pt-16 pb-8">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                <!-- 关于我们 -->
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <i class="fa fa-pagelines text-2xl text-primary"></i>
+                        <span class="text-xl font-bold">花卉百科</span>
+                    </div>
+                    <p class="text-gray-400 mb-6">探索花卉的奇妙世界，了解各种花卉的知识、养护技巧和文化背景。</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-facebook"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-pinterest"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 快速链接 -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-6">快速链接</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition-colors">首页</a></li>
+                        <li><a href="#featured" class="text-gray-400 hover:text-white transition-colors">精选花卉</a></li>
+                        <li><a href="#categories" class="text-gray-400 hover:text-white transition-colors">花卉分类</a></li>
+                        <li><a href="#knowledge" class="text-gray-400 hover:text-white transition-colors">花卉知识</a></li>
+                        <li><a href="#gallery" class="text-gray-400 hover:text-white transition-colors">花卉图库</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">关于我们</a></li>
+                    </ul>
+                </div>
+                
+                <!-- 热门花卉 -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-6">热门花卉</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">玫瑰</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">郁金香</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">百合</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">牡丹</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">樱花</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">兰花</a></li>
+                    </ul>
+                </div>
+                
+                <!-- 联系我们 -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-6">联系我们</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fa fa-envelope-o text-primary mt-1 mr-3"></i>
+                            <span class="text-gray-400">contact@flowerencyclopedia.com</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-phone text-primary mt-1 mr-3"></i>
+                            <span class="text-gray-400">+86 123 4567 8910</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-map-marker text-primary mt-1 mr-3"></i>
+                            <span class="text-gray-400">北京市海淀区花园路123号</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-500 text-sm mb-4 md:mb-0">© 2023 花卉百科. 保留所有权利.</p>
+                    <div class="flex space-x-6">
+                        <a href="#" class="text-gray-500 hover:text-gray-300 text-sm">隐私政策</a>
+                        <a href="#" class="text-gray-500 hover:text-gray-300 text-sm">使用条款</a>
+                        <a href="#" class="text-gray-500 hover:text-gray-300 text-sm">Cookie 政策</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 图片查看器模态框 -->
+    <div id="imageModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 opacity-0 pointer-events-none transition-opacity duration-300">
+        <button id="closeModal" class="absolute top-6 right-6 text-white text-3xl hover:text-gray-300 transition-colors">
+            <i class="fa fa-times"></i>
+        </button>
+        <button id="prevImage" class="absolute left-6 top-1/2 transform -translate-y-1/2 text-white text-4xl hover:text-gray-300 transition-colors">
+            <i class="fa fa-chevron-left"></i>
+        </button>
+        <button id="nextImage" class="absolute right-6 top-1/2 transform -translate-y-1/2 text-white text-4xl hover:text-gray-300 transition-colors">
+            <i class="fa fa-chevron-right"></i>
+        </button>
+        <div class="max-w-5xl max-h-[90vh] px-4">
+            <img id="modalImage" src="" alt="大图查看" class="max-w-full max-h-[90vh] object-contain">
+            <div class="text-white text-center mt-4">
+                <h3 id="modalTitle" class="text-xl font-medium"></h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载指示器 -->
+    <div id="loadingIndicator" class="fixed inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm hidden">
+        <div class="loader w-12 h-12 rounded-full border-4 border-gray-200"></div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // DOM元素
+        const navbar = document.getElementById('navbar');
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const searchToggle = document.getElementById('searchToggle');
+        const searchContainer = document.getElementById('searchContainer');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        const imageModal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        const modalTitle = document.getElementById('modalTitle');
+        const closeModal = document.getElementById('closeModal');
+        const prevImage = document.getElementById('prevImage');
+        const nextImage = document.getElementById('nextImage');
+        const loadMoreBtn = document.getElementById('loadMore');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const scrollLeftBtn = document.getElementById('scrollLeft');
+        const scrollRightBtn = document.getElementById('scrollRight');
+        const scrollContainer = document.querySelector('#categories .overflow-x-auto');
+        
+        // 图库图片数据
+        const galleryData = [
+            { src: 'https://picsum.photos/id/106/600/600', alt: '粉色樱花', title: '樱花' },
+            { src: 'https://picsum.photos/id/145/600/600', alt: '红玫瑰', title: '红玫瑰' },
+            { src: 'https://picsum.photos/id/152/600/600', alt: '紫色郁金香', title: '郁金香' },
+            { src: 'https://picsum.photos/id/118/600/600', alt: '薰衣草花田', title: '薰衣草' },
+            { src: 'https://picsum.photos/id/127/600/600', alt: '粉色牡丹', title: '牡丹' },
+            { src: 'https://picsum.photos/id/133/600/600', alt: '白色百合', title: '百合' },
+            { src: 'https://picsum.photos/id/142/600/600', alt: '黄色向日葵', title: '向日葵' },
+            { src: 'https://picsum.photos/id/155/600/600', alt: '粉色康乃馨', title: '康乃馨' }
+        ];
+        
+        let currentImageIndex = 0;
+        
+        // 移动端菜单切换
+        mobileMenuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            // 切换图标
+            const icon = mobileMenuToggle.querySelector('i');
+            if (icon.classList.contains('fa-bars')) {
+                icon.classList.replace('fa-bars', 'fa-times');
+            } else {
+                icon.classList.replace('fa-times', 'fa-bars');
+            }
+        });
+        
+        // 搜索框切换
+        searchToggle.addEventListener('click', () => {
+            searchContainer.classList.toggle('hidden');
+        });
+        
+        // 导航栏滚动效果
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('py-2', 'shadow');
+                navbar.classList.remove('py-4');
+            } else {
+                navbar.classList.add('py-4');
+                navbar.classList.remove('py-2', 'shadow');
+            }
+        });
+        
+        // 打开图片模态框
+        function openImageModal(index) {
+            currentImageIndex = index;
+            const image = galleryData[index];
+            modalImage.src = image.src;
+            modalImage.alt = image.alt;
+            modalTitle.textContent = image.title;
+            
+            imageModal.classList.remove('opacity-0', 'pointer-events-none');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        // 关闭图片模态框
+        closeModal.addEventListener('click', () => {
+            imageModal.classList.add('opacity-0', 'pointer-events-none');
+            document.body.style.overflow = '';
+        });
+        
+        // 上一张图片
+        prevImage.addEventListener('click', () => {
+            currentImageIndex = (currentImageIndex - 1 + galleryData.length) % galleryData.length;
+            const image = galleryData[currentImageIndex];
+            modalImage.src = image.src;
+            modalImage.alt = image.alt;
+            modalTitle.textContent = image.title;
+        });
+        
+        // 下一张图片
+        nextImage.addEventListener('click', () => {
+            currentImageIndex = (currentImageIndex + 1) % galleryData.length;
+            const image = galleryData[currentImageIndex];
+            modalImage.src = image.src;
+            modalImage.alt = image.alt;
+            modalTitle.textContent = image.title;
+        });
+        
+        // 点击模态框背景关闭
+        imageModal.addEventListener('click', (e) => {
+            if (e.target === imageModal) {
+                closeModal.click();
+            }
+        });
+        
+        // 为图库项目添加点击事件
+        galleryItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const index = parseInt(item.dataset.index);
+                openImageModal(index);
+            });
+        });
+        
+        // 滚动控制
+        scrollLeftBtn.addEventListener('click', () => {
+            scrollContainer.scrollBy({ left: -300, behavior: 'smooth' });
+        });
+        
+        scrollRightBtn.addEventListener('click', () => {
+            scrollContainer.scrollBy({ left: 300, behavior: 'smooth' });
+        });
+        
+        // 加载更多图片
+        loadMoreBtn.addEventListener('click', () => {
+            // 显示加载指示器
+            loadingIndicator.classList.remove('hidden');
+            
+            // 模拟加载延迟
+            setTimeout(() => {
+                const galleryGrid = document.querySelector('#gallery .grid');
+                
+                // 添加8张新图片
+                for (let i = 0; i < 8; i++) {
+                    const randomId = Math.floor(Math.random() * 100) + 150;
+                    const randomIndex = Math.floor(Math.random() * galleryData.length);
+                    const flower = galleryData[randomIndex];
+                    
+                    const newItem = document.createElement('div');
+                    newItem.className = 'gallery-item group relative overflow-hidden rounded-lg aspect-square cursor-pointer';
+                    newItem.dataset.index = galleryData.length;
+                    newItem.innerHTML = `
+                        <img src="https://picsum.photos/id/${randomId}/600/600" alt="${flower.title}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-dark/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="text-white font-medium">${flower.title}</span>
+                        </div>
+                    `;
+                    
+                    galleryGrid.appendChild(newItem);
+                    
+                    // 添加到图库数据
+                    galleryData.push({
+                        src: `https://picsum.photos/id/${randomId}/600/600`,
+                        alt: flower.title,
+                        title: flower.title
+                    });
+                    
+                    // 为新添加的项目添加点击事件
+                    newItem.addEventListener('click', () => {
+                        const index = parseInt(newItem.dataset.index);
+                        openImageModal(index);
+                    });
+                }
+                
+                // 隐藏加载指示器
+                loadingIndicator.classList.add('hidden');
+            }, 1500);
+        });
+        
+        // 图片懒加载
+        document.addEventListener('DOMContentLoaded', () => {
+            // 检查是否支持IntersectionObserver
+            if ('IntersectionObserver' in window) {
+                const imageObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const image = entry.target;
+                            image.classList.add('fade-in');
+                            observer.unobserve(image);
+                        }
+                    });
+                });
+                
+                // 观察所有图片
+                document.querySelectorAll('img').forEach(img => {
+                    imageObserver.observe(img);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+    
